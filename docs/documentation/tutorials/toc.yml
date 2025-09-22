@@ -1,2 +1,4 @@
 - name: Use under Unity 3D
   href: use-under-unity.md
+- name: Cycle Detection
+  href: cycle-detection.md

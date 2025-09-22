@@ -987,6 +987,52 @@ namespace QuikGraph.Algorithms
             return IsDirectedAcyclicGraphInternal(graph);
         }
 
+        /// <summary>
+        /// Finds a cycle in the directed graph.
+        /// </summary>
+        /// <typeparam name="TVertex">Vertex type.</typeparam>
+        /// <typeparam name="TEdge">Edge type.</typeparam>
+        /// <param name="graph">Graph to visit.</param>
+        /// <returns>A cycle if one exists, null otherwise.</returns>
+        /// <exception cref="T:System.ArgumentNullException"><paramref name="graph"/> is <see langword="null"/>.</exception>
+        [Pure]
+        [CanBeNull, ItemNotNull]
+        public static IEnumerable<TEdge> FindCycle<TVertex, TEdge>(
+            [NotNull] this IVertexListGraph<TVertex, TEdge> graph)
+            where TEdge : IEdge<TVertex>
+        {
+            if (graph is null)
+                throw new ArgumentNullException(nameof(graph));
+
+            var algorithm = new Algorithms.Search.CycleDetectionAlgorithm<TVertex, TEdge>(graph);
+            algorithm.Compute();
+            return algorithm.Cycle;
+        }
+
+        /// <summary>
+        /// Tries to find a cycle in the directed graph.
+        /// </summary>
+        /// <typeparam name="TVertex">Vertex type.</typeparam>
+        /// <typeparam name="TEdge">Edge type.</typeparam>
+        /// <param name="graph">Graph to visit.</param>
+        /// <param name="cycle">Found cycle if any.</param>
+        /// <returns>True if a cycle was found, false otherwise.</returns>
+        /// <exception cref="T:System.ArgumentNullException"><paramref name="graph"/> is <see langword="null"/>.</exception>
+        [Pure]
+        public static bool TryFindCycle<TVertex, TEdge>(
+            [NotNull] this IVertexListGraph<TVertex, TEdge> graph,
+            out IEnumerable<TEdge> cycle)
+            where TEdge : IEdge<TVertex>
+        {
+            if (graph is null)
+                throw new ArgumentNullException(nameof(graph));
+
+            var algorithm = new Algorithms.Search.CycleDetectionAlgorithm<TVertex, TEdge>(graph);
+            algorithm.Compute();
+            cycle = algorithm.Cycle;
+            return algorithm.HasCycle;
+        }
+
         private sealed class UndirectedCycleTester<TVertex, TEdge>
             where TEdge : IEdge<TVertex>
         {
