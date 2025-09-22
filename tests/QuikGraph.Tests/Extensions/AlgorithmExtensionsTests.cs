@@ -306,7 +306,7 @@ namespace QuikGraph.Tests.Extensions
                 edge67, edge810, edge95, edge109
             });
 
-            TryFunc<int, IEnumerable<Edge<int>>>[] algorithmResults = 
+            TryFunc<int, IEnumerable<Edge<int>>>[] algorithmResults =
             {
                 graph.ShortestPathsDijkstra(_ => 1.0, 2),
                 graph.ShortestPathsAStar(_ => 1.0, _ => 1.0, 2),
@@ -343,7 +343,7 @@ namespace QuikGraph.Tests.Extensions
             var edge12 = new Edge<int>(1, 2);
             var edge24 = new Edge<int>(2, 4);
             var edge41 = new Edge<int>(4, 1);
-            
+
             var graph = new AdjacencyGraph<int, Edge<int>>();
             graph.AddVerticesAndEdgeRange(new[]
             {
@@ -466,7 +466,7 @@ namespace QuikGraph.Tests.Extensions
             Assert.Throws<ArgumentNullException>(
                 () => ((IVertexAndEdgeListGraph<TestVertex, Edge<TestVertex>>)null).ShortestPathsDag(null, vertex));
             Assert.Throws<ArgumentNullException>(() => graph.ShortestPathsDag(null, null));
-            Assert.Throws<ArgumentNullException>(() => 
+            Assert.Throws<ArgumentNullException>(() =>
                 ((IVertexAndEdgeListGraph<TestVertex, Edge<TestVertex>>)null).ShortestPathsDag(_ => 1.0, null));
             Assert.Throws<ArgumentNullException>(() =>
                 ((IVertexAndEdgeListGraph<TestVertex, Edge<TestVertex>>)null).ShortestPathsDag(null, null));
@@ -1006,7 +1006,7 @@ namespace QuikGraph.Tests.Extensions
             // ReSharper disable ReturnValueOfPureMethodIsNotUsed
             // ReSharper disable AssignNullToNotNullAttribute
             Assert.Throws<ArgumentNullException>(
-                () => AlgorithmExtensions.TopologicalSort((IVertexListGraph<int, Edge<int>>) null));
+                () => AlgorithmExtensions.TopologicalSort((IVertexListGraph<int, Edge<int>>)null));
 
             Assert.Throws<ArgumentNullException>(
                 () => AlgorithmExtensions.TopologicalSort((IUndirectedGraph<int, Edge<int>>)null));
@@ -1272,7 +1272,7 @@ namespace QuikGraph.Tests.Extensions
                 new Edge<int>(5, 6),
                 new Edge<int>(6, 7),
                 new Edge<int>(7, 5),
-                
+
                 new Edge<int>(8, 9)
             });
 
@@ -1595,6 +1595,98 @@ namespace QuikGraph.Tests.Extensions
             // ReSharper restore ReturnValueOfPureMethodIsNotUsed
         }
 
+        [Test]
+        public void FindCycle()
+        {
+            // No cycle
+            var acyclicGraph = new AdjacencyGraph<int, Edge<int>>();
+            acyclicGraph.AddVerticesAndEdgeRange(new[]
+            {
+                new Edge<int>(1, 2),
+                new Edge<int>(2, 3),
+                new Edge<int>(3, 4)
+            });
+
+            var cycle = acyclicGraph.FindCycle();
+            Assert.IsNull(cycle);
+
+            // With cycle
+            var cyclicGraph = new AdjacencyGraph<int, Edge<int>>();
+            cyclicGraph.AddVerticesAndEdgeRange(new[]
+            {
+                new Edge<int>(1, 2),
+                new Edge<int>(2, 3),
+                new Edge<int>(3, 1)
+            });
+
+            cycle = cyclicGraph.FindCycle();
+            Assert.IsNotNull(cycle);
+            Assert.IsTrue(cycle.Count() > 0);
+
+            // Validate cycle
+            var cycleArray = cycle.ToArray();
+            Assert.AreEqual(3, cycleArray.Length);
+
+            // All edges should exist in graph
+            foreach (var edge in cycleArray)
+            {
+                Assert.IsTrue(cyclicGraph.ContainsEdge(edge.Source, edge.Target));
+            }
+        }
+
+        [Test]
+        public void TryFindCycle()
+        {
+            // No cycle
+            var acyclicGraph = new AdjacencyGraph<int, Edge<int>>();
+            acyclicGraph.AddVerticesAndEdgeRange(new[]
+            {
+                new Edge<int>(1, 2),
+                new Edge<int>(2, 3)
+            });
+
+            bool hasCycle = acyclicGraph.TryFindCycle(out var cycle);
+            Assert.IsFalse(hasCycle);
+            Assert.IsNull(cycle);
+
+            // With cycle
+            var cyclicGraph = new AdjacencyGraph<int, Edge<int>>();
+            cyclicGraph.AddVerticesAndEdgeRange(new[]
+            {
+                new Edge<int>(1, 2),
+                new Edge<int>(2, 1)
+            });
+
+            hasCycle = cyclicGraph.TryFindCycle(out cycle);
+            Assert.IsTrue(hasCycle);
+            Assert.IsNotNull(cycle);
+            Assert.AreEqual(2, cycle.Count());
+
+            // Self-loop test
+            var selfLoopGraph = new AdjacencyGraph<int, Edge<int>>();
+            selfLoopGraph.AddVerticesAndEdge(new Edge<int>(1, 1));
+
+            hasCycle = selfLoopGraph.TryFindCycle(out cycle);
+            Assert.IsTrue(hasCycle);
+            Assert.IsNotNull(cycle);
+            Assert.AreEqual(1, cycle.Count());
+        }
+
+        [Test]
+        public void FindCycle_Throws()
+        {
+            // ReSharper disable once AssignNullToNotNullAttribute
+            // ReSharper disable once ReturnValueOfPureMethodIsNotUsed
+            Assert.Throws<ArgumentNullException>(() => ((AdjacencyGraph<int, Edge<int>>)null).FindCycle());
+        }
+
+        [Test]
+        public void TryFindCycle_Throws()
+        {
+            // ReSharper disable once AssignNullToNotNullAttribute
+            Assert.Throws<ArgumentNullException>(() => ((AdjacencyGraph<int, Edge<int>>)null).TryFindCycle(out var _));
+        }
+
         [NotNull, ItemNotNull]
         private static IEnumerable<TestCaseData> IsUndirectedAcyclicGraphTestCases
         {
@@ -1851,7 +1943,7 @@ namespace QuikGraph.Tests.Extensions
             var graph1 = new AdjacencyGraph<TestVertex, Edge<TestVertex>>();
             graph1.AddVertexRange(new[] { vertex1, vertex2 });
             var pairs1 = new[] { new SEquatableEdge<TestVertex>(vertex1, vertex2) };
-            
+
             // ReSharper disable ReturnValueOfPureMethodIsNotUsed
             // ReSharper disable AssignNullToNotNullAttribute
             Assert.Throws<ArgumentNullException>(
