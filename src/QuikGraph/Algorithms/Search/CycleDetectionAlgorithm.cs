@@ -72,7 +72,7 @@ namespace QuikGraph.Algorithms.Search
         protected override void Initialize()
         {
             base.Initialize();
-            
+
             _predecessors.Clear();
             _colors.Clear();
             _currentCycle = null;
@@ -88,15 +88,15 @@ namespace QuikGraph.Algorithms.Search
         protected override void InternalCompute()
         {
             var dfs = new DepthFirstSearchAlgorithm<TVertex, TEdge>(VisitedGraph, _colors);
-            
+
             try
             {
                 // Track predecessors for cycle reconstruction
                 dfs.TreeEdge += edge => _predecessors[edge.Target] = edge.Source;
-                
+
                 // When we find a back edge, we've found a cycle
                 dfs.BackEdge += OnBackEdgeFound;
-                
+
                 dfs.Compute();
             }
             finally
@@ -113,7 +113,7 @@ namespace QuikGraph.Algorithms.Search
             // Build the cycle from the back edge
             _currentCycle = BuildCycleFromBackEdge(backEdge);
             OnCycleDetected(backEdge);
-            
+
             // Stop the search by throwing cancellation
             ThrowIfCancellationRequested();
         }
@@ -134,7 +134,7 @@ namespace QuikGraph.Algorithms.Search
                 // Find the edge from predecessor to current
                 var edge = VisitedGraph.OutEdges(predecessor)
                     .FirstOrDefault(e => EqualityComparer<TVertex>.Default.Equals(e.Target, current));
-                
+
                 if (edge != null)
                 {
                     cycle.Insert(0, edge); // Insert at beginning to maintain order
@@ -145,7 +145,7 @@ namespace QuikGraph.Algorithms.Search
 
             // Add the back edge to complete the cycle
             cycle.Add(backEdge);
-            
+
             return cycle;
         }
     }

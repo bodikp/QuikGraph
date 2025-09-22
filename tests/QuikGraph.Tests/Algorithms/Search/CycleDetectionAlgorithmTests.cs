@@ -310,7 +310,7 @@ namespace QuikGraph.Tests.Algorithms.Search
                 var currentEdge = cycleEdges[i];
                 var nextEdge = cycleEdges[(i + 1) % cycleEdges.Length]; // Wrap around for last edge
 
-                Assert.AreEqual(currentEdge.Target, nextEdge.Source, 
+                Assert.AreEqual(currentEdge.Target, nextEdge.Source,
                     $"Cycle should be continuous: edge {currentEdge} target should match next edge {nextEdge} source");
             }
         }
